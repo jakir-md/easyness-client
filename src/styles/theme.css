@@ -1,0 +1,68 @@
+/* ==========================================================================
+   EASYNESS — CENTRAL COLOR PALETTE & DESIGN TOKENS
+   ==========================================================================
+   Bright, vibrant, high-conversion Light Fashion Mall palette.
+   Edit any value in :root below to re-theme the ENTIRE platform & every
+   /shop/<shop_slug> storefront at once. Zero hardcoded hex values in UI!
+   ========================================================================== */
+
+:root {
+  /* ---- Brand Identity: Vibrant Modern Fashion Mall (Light & Crisp) ---- */
+  --brand-primary: #e11d74;            /* Vibrant Rose Berry (Primary CTAs) */
+  --brand-primary-hover: #be145f;      /* Deep Berry Hover */
+  --brand-primary-soft: #fff0f7;       /* Airy Blush Pink Tint */
+  --brand-primary-foreground: #ffffff; /* Pure White on Primary */
+
+  --brand-accent: #f59e0b;             /* Warm Bright Amber Gold Accent */
+  --brand-accent-hover: #d97706;       /* Rich Amber Hover */
+  --brand-accent-soft: #fffbeb;        /* Light Sunlit Cream Tint */
+  --brand-accent-foreground: #111827;  /* Crisp Slate Ink */
+
+  /* ---- Bright Light Surfaces ---- */
+  --surface-canvas: #f8f9fc;           /* Luminous Off-White Page Canvas */
+  --surface-card: #ffffff;             /* Pure White Elevated Card */
+  --surface-subtle: #f3f4f8;           /* Clean Cool Light Gray Tile */
+  --surface-muted: #eaeef5;            /* Soft Hover Fill */
+  --surface-dark: #1f2433;             /* Clean Modern Slate for Image Scrims */
+  --surface-dark-foreground: #ffffff;  /* Crisp White on Photo Overlays */
+
+  /* ---- Typography / Ink ---- */
+  --ink-primary: #111827;              /* Crisp Charcoal Heading & Body */
+  --ink-secondary: #4b5563;            /* Clean Neutral Body Copy */
+  --ink-muted: #6b7280;                /* Readable Secondary Metadata */
+
+  /* ---- Borders & Rings ---- */
+  --line-subtle: #e8ebf0;              /* Clean Light Hairline Border */
+  --line-strong: #d1d5db;              /* Crisp Input Border */
+  --ring-focus: #e11d74;               /* Vibrant Brand Focus Ring */
+
+  /* ---- Semantic Status Palette ---- */
+  --status-success: #059669;
+  --status-success-soft: #ecfdf5;
+  --status-warning: #d97706;
+  --status-warning-soft: #fffbeb;
+  --status-danger: #dc2626;
+  --status-danger-soft: #fef2f2;
+  --status-info: #2563eb;
+  --status-info-soft: #eff6ff;
+
+  /* ---- Data Visualization (Recharts) ---- */
+  --chart-1: #e11d74;                  /* Vibrant Rose */
+  --chart-2: #7c3aed;                  /* Electric Violet */
+  --chart-3: #059669;                  /* Fresh Emerald */
+  --chart-4: #f59e0b;                  /* Bright Amber */
+  --chart-5: #2563eb;                  /* Crisp Royal Blue */
+
+  /* ---- Sidebar & Dashboard Chrome (Light & Airy) ---- */
+  --sidebar-bg: #ffffff;
+  --sidebar-foreground: #111827;
+  --sidebar-border: #e8ebf0;
+  --sidebar-active-bg: #fff0f7;
+  --sidebar-active-fg: #e11d74;
+  --sidebar-hover-bg: #f8f9fc;
+
+  /* ---- Shape & Elevation ---- */
+  --radius: 0.75rem;
+  --shadow-soft: 0 1px 3px rgba(17, 24, 39, 0.04), 0 4px 16px rgba(17, 24, 39, 0.03);
+  --shadow-elevated: 0 12px 32px rgba(17, 24, 39, 0.08), 0 2px 6px rgba(17, 24, 39, 0.04);
+}
