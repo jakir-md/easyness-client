@@ -69,8 +69,20 @@ export const isValidRedirectForRole = (
   redirectPath: string,
   roles: UserRole[] = [],
 ): boolean => {
-  const routeOwner = getRouteOwner(redirectPath);
+  if (!redirectPath || !redirectPath.startsWith("/") || redirectPath.startsWith("//")) {
+    return false;
+  }
+
+  const pathnameOnly = redirectPath.split(/[?#]/)[0] || "/";
+  if (isAuthRoute(pathnameOnly) || pathnameOnly === "/open-shop") {
+    return false;
+  }
+
+  const routeOwner = getRouteOwner(pathnameOnly);
   if (routeOwner === null || routeOwner === "COMMON") {
+    return true;
+  }
+  if (routeOwner === "CUSTOMER" && roles.includes("SELLER")) {
     return true;
   }
   return roles.includes(routeOwner);

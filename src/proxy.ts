@@ -11,16 +11,38 @@ import {
 import { getNewAccessToken } from "./services/auth/auth.service";
 import { deleteCookie, getCookie } from "./services/auth/tokenHandlers";
 
+function getPublicOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host = forwardedHost || request.headers.get("host");
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+
+  if (host) {
+    const isLocal =
+      host.startsWith("localhost") || host.startsWith("127.0.0.1");
+    const proto = forwardedProto || (isLocal ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+
+  return request.nextUrl.origin;
+}
+
 export async function proxy(request: NextRequest) {
+  const origin = getPublicOrigin(request);
   const pathname = request.nextUrl.pathname;
   const rawUrl = new URL(request.url);
   const hasTokenRefreshedParam = rawUrl.searchParams.has("tokenRefreshed");
 
   // Break redirect loop after transparent refresh
   if (hasTokenRefreshedParam) {
-    const url = request.nextUrl.clone();
-    url.searchParams.delete("tokenRefreshed");
-    return NextResponse.redirect(url);
+    const cleanUrl = new URL(pathname + rawUrl.search, origin);
+    cleanUrl.searchParams.delete("tokenRefreshed");
+    return NextResponse.redirect(cleanUrl);
   }
 
   // Transparently refresh expired accessToken if refreshToken is valid
@@ -32,9 +54,9 @@ export async function proxy(request: NextRequest) {
   }
 
   if (tokenRefreshResult?.tokenRefreshed) {
-    const url = request.nextUrl.clone();
-    url.searchParams.set("tokenRefreshed", "true");
-    return NextResponse.redirect(url);
+    const refreshedUrl = new URL(pathname + rawUrl.search, origin);
+    refreshedUrl.searchParams.set("tokenRefreshed", "true");
+    return NextResponse.redirect(refreshedUrl);
   }
 
   let accessToken: string | null = null;
@@ -61,8 +83,10 @@ export async function proxy(request: NextRequest) {
     } catch {
       await deleteCookie("accessToken");
       await deleteCookie("refreshToken");
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
+      const loginUrl = new URL("/login", origin);
+      if (!isAuthRoute(pathname)) {
+        loginUrl.searchParams.set("redirect", pathname + rawUrl.search);
+      }
       return NextResponse.redirect(loginUrl);
     }
   }
@@ -70,11 +94,14 @@ export async function proxy(request: NextRequest) {
   const routeOwner = getRouteOwner(pathname);
   const isAuth = isAuthRoute(pathname);
 
-  // Rule 1: Logged-in user accessing /login or /register -> send to role dashboard
+  // Rule 1: Logged-in user accessing /login or /register -> honor valid redirect param or role dashboard
   if (accessToken && isAuth) {
-    return NextResponse.redirect(
-      new URL(getDefaultDashboardRoute(userRoles), request.url),
-    );
+    const redirectParam = rawUrl.searchParams.get("redirect");
+    const destination =
+      redirectParam && isValidRedirectForRole(redirectParam, userRoles)
+        ? redirectParam
+        : getDefaultDashboardRoute(userRoles);
+    return NextResponse.redirect(new URL(destination, origin));
   }
 
   // Rule 2: Public route
@@ -84,7 +111,7 @@ export async function proxy(request: NextRequest) {
 
   // Rule 3: Unauthenticated user accessing private route -> redirect to login with intended destination
   if (!accessToken) {
-    const loginUrl = new URL("/login", request.url);
+    const loginUrl = new URL("/login", origin);
     loginUrl.searchParams.set("redirect", pathname + rawUrl.search);
     return NextResponse.redirect(loginUrl);
   }
@@ -97,7 +124,7 @@ export async function proxy(request: NextRequest) {
   // Rule 5: Role-specific protected route (/admin/*, /seller/*, /dashboard/*)
   if (!isValidRedirectForRole(pathname, userRoles)) {
     return NextResponse.redirect(
-      new URL(getDefaultDashboardRoute(userRoles), request.url),
+      new URL(getDefaultDashboardRoute(userRoles), origin),
     );
   }
 

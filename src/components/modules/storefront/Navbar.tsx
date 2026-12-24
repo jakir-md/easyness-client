@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { useCart } from "@/hooks/use-cart";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useScrollHide } from "@/hooks/use-scroll-hide";
 import { getDefaultDashboardRoute } from "@/lib/auth-utils";
 import { formatCurrency } from "@/lib/utils";
 import { logoutUser } from "@/services/auth/logoutUser";
@@ -34,13 +35,20 @@ export default function Navbar() {
   const [mobileResults, setMobileResults] = useState<Product[]>([]);
   const [mobileSearching, setMobileSearching] = useState(false);
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false);
-  const [compactMobileHeader, setCompactMobileHeader] = useState(false);
   const mobileSearchWrapRef = useRef<HTMLDivElement | null>(null);
-  const lastScrollY = useRef(0);
 
   const debouncedMobileSearch = useDebounce(mobileSearchTerm, 450);
 
   const dashboardHref = user ? getDefaultDashboardRoute(user.roles) : "/login";
+
+  const isAuthPage =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/open-shop");
+  const loginHref = isAuthPage
+    ? "/login"
+    : `/login?redirect=${encodeURIComponent(pathname)}`;
+  const cartHref = isAuthenticated ? "/cart" : "/login?redirect=%2Fcart";
 
   const showMobileSearchBar =
     !pathname.startsWith("/products") &&
@@ -50,35 +58,10 @@ export default function Navbar() {
     !pathname.startsWith("/register") &&
     !pathname.startsWith("/open-shop");
 
-  useEffect(() => {
-    lastScrollY.current = window.scrollY;
-    setCompactMobileHeader(false);
-
-    const handleScroll = () => {
-      if (!showMobileSearchBar || mobileOpen) {
-        setCompactMobileHeader(false);
-        return;
-      }
-
-      const currentY = window.scrollY;
-      const delta = currentY - lastScrollY.current;
-
-      if (currentY <= 44) {
-        setCompactMobileHeader(false);
-      } else if (delta > 6) {
-        // Swiping up / scrolling down the page -> fade out top navbar, keep only search bar
-        setCompactMobileHeader(true);
-      } else if (delta < -6) {
-        // Swiping down / scrolling back toward top -> bring top navbar back
-        setCompactMobileHeader(false);
-      }
-
-      lastScrollY.current = currentY;
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [showMobileSearchBar, mobileOpen]);
+  const compactMobileHeader = useScrollHide({
+    disabled: !showMobileSearchBar || mobileOpen,
+    resetKey: pathname,
+  });
 
   useEffect(() => {
     const trimmed = debouncedMobileSearch.trim();
@@ -146,15 +129,22 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md shadow-[0_1px_8px_rgba(17,24,39,0.03)]">
-      {/* Main Top Bar: Brand + Prominent Light Search Bar + Actions (smoothly fades on phone scroll) */}
-      <div
-        className={`transition-all duration-300 ease-out md:max-h-24 md:overflow-visible md:opacity-100 md:pointer-events-auto ${
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md shadow-[0_1px_8px_rgba(17,24,39,0.03)] transition-transform duration-300 ease-out will-change-transform md:sticky md:translate-y-0 ${
           compactMobileHeader && showMobileSearchBar
-            ? "pointer-events-none max-h-0 overflow-hidden opacity-0"
-            : "max-h-20 overflow-hidden opacity-100"
+            ? "-translate-y-16"
+            : "translate-y-0"
         }`}
       >
+        {/* Main Top Bar: Brand + Prominent Light Search Bar + Actions (smoothly slides & fades on phone scroll without layout shift) */}
+        <div
+          className={`transition-opacity duration-250 ease-out md:pointer-events-auto md:opacity-100 ${
+            compactMobileHeader && showMobileSearchBar
+              ? "pointer-events-none opacity-0"
+              : "opacity-100"
+          }`}
+        >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2.5 px-3.5 sm:h-17 sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand Mark */}
         <Link href="/" className="group flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -192,7 +182,8 @@ export default function Navbar() {
         {/* Right Utility Actions */}
         <div className="hidden shrink-0 items-center gap-1.5 md:flex lg:gap-2.5">
           <Link
-            href="/cart"
+            href={cartHref}
+            prefetch={isAuthenticated}
             className="relative flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary-soft hover:text-primary lg:px-3"
             aria-label="Shopping bag"
           >
@@ -234,7 +225,7 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-1.5 lg:gap-2">
-              <Link href="/login">
+              <Link href={loginHref}>
                 <Button variant="ghost" size="sm" className="rounded-xl px-2.5 lg:px-3">
                   <User className="h-4 w-4" />
                   Sign In
@@ -252,7 +243,8 @@ export default function Navbar() {
         {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden">
           <Link
-            href="/cart"
+            href={cartHref}
+            prefetch={isAuthenticated}
             className="relative flex h-9 w-9 items-center justify-center rounded-xl text-foreground hover:bg-primary-soft"
             aria-label="Shopping bag"
           >
@@ -467,7 +459,7 @@ export default function Navbar() {
               </>
             ) : (
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <Link href="/login" onClick={() => setMobileOpen(false)}>
+                <Link href={loginHref} onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" className="w-full">
                     Sign In
                   </Button>
@@ -481,5 +473,11 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    {/* Static mobile header spacer prevents document-height oscillation while scrolling */}
+    <div
+      aria-hidden="true"
+      className={`md:hidden ${showMobileSearchBar ? "h-[126px]" : "h-16"}`}
+    />
+    </>
   );
 }

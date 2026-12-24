@@ -7,9 +7,12 @@ import { Input } from "@/components/ui/input";
 import { registerUser } from "@/services/auth/registerUser";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
 export default function RegisterForm() {
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") || "";
   const [state, formAction, isPending] = useActionState(registerUser, null);
 
   return (
@@ -53,7 +56,11 @@ export default function RegisterForm() {
           <p className="mt-1 text-sm text-ink-secondary">
             Already have an account?{" "}
             <Link
-              href="/login"
+              href={
+                redirect
+                  ? `/login?redirect=${encodeURIComponent(redirect)}`
+                  : "/login"
+              }
               className="font-semibold text-primary hover:underline"
             >
               Sign in
@@ -69,6 +76,7 @@ export default function RegisterForm() {
 
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="role" value="CUSTOMER" />
+          {redirect && <input type="hidden" name="redirect" value={redirect} />}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -141,7 +149,7 @@ export default function RegisterForm() {
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
-        <GoogleLoginButton />
+        <GoogleLoginButton redirect={redirect || undefined} />
 
         <p className="mt-6 text-center text-xs text-muted-foreground lg:hidden">
           Looking to sell on Easyness?{" "}

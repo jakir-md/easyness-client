@@ -1,6 +1,10 @@
 "use server";
 
-import { getDefaultDashboardRoute, UserRole } from "@/lib/auth-utils";
+import {
+  getDefaultDashboardRoute,
+  isValidRedirectForRole,
+  UserRole,
+} from "@/lib/auth-utils";
 import { serverFetch } from "@/lib/server-fetch";
 import { zodValidator } from "@/lib/zodValidator";
 import { registerValidationSchema } from "@/zod/auth.validation";
@@ -10,6 +14,7 @@ import { redirect } from "next/navigation";
 import { clearAuthCookies, setCookie } from "./tokenHandlers";
 
 export const registerUser = async (_prevState: any, formData: FormData) => {
+  const redirectTo = formData.get("redirect")?.toString() || null;
   const rawPayload = {
     name: formData.get("name")?.toString() || "",
     email: formData.get("email")?.toString() || "",
@@ -93,7 +98,11 @@ export const registerUser = async (_prevState: any, formData: FormData) => {
 
     revalidateTag("user-info", { expire: 0 });
     const role: UserRole = result.data?.user?.role || rawPayload.role;
-    redirect(getDefaultDashboardRoute([role]));
+    const target =
+      redirectTo && isValidRedirectForRole(redirectTo, [role])
+        ? redirectTo
+        : getDefaultDashboardRoute([role]);
+    redirect(target);
   } catch (error: any) {
     if (error?.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;

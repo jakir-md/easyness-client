@@ -56,7 +56,8 @@ export function useCart() {
     onSuccess: (res, variables) => {
       if (res?.status === 401) {
         toast.info("Please sign in to add items to your bag");
-        router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+        const currentUrl = window.location.pathname + window.location.search;
+        router.push(`/login?redirect=${encodeURIComponent(currentUrl)}`);
         return;
       }
       if (!res?.success) {

@@ -437,10 +437,10 @@ export default function ShopCatalogClient({
       </BottomSheet>
 
       <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-        {/* Desktop Sidebar Filters */}
-        <aside className="hidden space-y-6 lg:col-span-3 lg:block">
-          <div className="surface-card sticky top-28 space-y-5 rounded-2xl p-5">
-            <div className="flex items-center justify-between">
+        {/* Desktop Sidebar Filters (independently scrollable with pinned header & Apply button) */}
+        <aside className="hidden lg:col-span-3 lg:block">
+          <div className="surface-card sticky top-28 flex max-h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
               <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground">
                 <SlidersHorizontal className="h-4 w-4 text-primary" />
                 Filters
@@ -457,16 +457,20 @@ export default function ShopCatalogClient({
               )}
             </div>
 
-            {renderFilterFields()}
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+              {renderFilterFields()}
+            </div>
 
-            <Button
-              type="button"
-              onClick={handleApplyFilters}
-              className="w-full"
-            >
-              Apply Filters
-              {draftFilterCount > 0 ? ` (${draftFilterCount})` : ""}
-            </Button>
+            <div className="shrink-0 border-t border-border bg-card px-5 py-3.5">
+              <Button
+                type="button"
+                onClick={handleApplyFilters}
+                className="w-full"
+              >
+                Apply Filters
+                {draftFilterCount > 0 ? ` (${draftFilterCount})` : ""}
+              </Button>
+            </div>
           </div>
         </aside>
 

@@ -174,8 +174,8 @@ export default function LoginForm() {
             Sign in to your Easyness account.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-            Sign in seamlessly with Google, verify your email with a one-time
-            code, or use your password to track orders and manage your shop.
+            Sign in seamlessly with Google or your email address to track
+            orders, save addresses, and manage your shop.
           </p>
         </div>
 
@@ -230,7 +230,11 @@ export default function LoginForm() {
               <>
                 New to Easyness?{" "}
                 <Link
-                  href="/register"
+                  href={
+                    redirect
+                      ? `/register?redirect=${encodeURIComponent(redirect)}`
+                      : "/register"
+                  }
                   className="font-semibold text-primary hover:underline"
                 >
                   Create an account
@@ -290,8 +294,8 @@ export default function LoginForm() {
                 />
               </div>
               <p className="mt-1.5 text-xs text-muted-foreground">
-                We&apos;ll send a 6-digit verification OTP to your email or ask
-                for your password if set.
+                New email addresses sign in right away; existing accounts with a
+                password will prompt for your password.
               </p>
             </div>
           )}
@@ -327,18 +331,6 @@ export default function LoginForm() {
                     )}
                   </button>
                 </div>
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={requestEmailOtp}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Verify with Email OTP instead
-                </button>
               </div>
             </div>
           )}
@@ -415,20 +407,6 @@ export default function LoginForm() {
               </>
             )}
           </Button>
-
-          {step === "IDENTIFIER" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="w-full rounded-xl"
-              disabled={loading}
-              onClick={requestEmailOtp}
-            >
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              Send Email OTP Code
-            </Button>
-          )}
         </form>
 
         {/* Mobile Quick Demo Fill */}

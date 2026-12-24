@@ -1,50 +1,28 @@
 "use client";
 
 import { useAuthUser } from "@/hooks/use-auth-user";
+import { useScrollHide } from "@/hooks/use-scroll-hide";
 import { Home, LayoutGrid, Store, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuthUser();
 
-  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
-  const lastScrollY = useRef(0);
-
   const isCartOrCheckout =
     pathname.startsWith("/cart") || pathname.startsWith("/checkout");
 
-  useEffect(() => {
-    if (isCartOrCheckout) return;
-    lastScrollY.current = window.scrollY;
-    setHiddenOnScroll(false);
-
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      const delta = currentY - lastScrollY.current;
-
-      if (currentY <= 44) {
-        setHiddenOnScroll(false);
-      } else if (delta > 6) {
-        // Swiping up / scrolling down the page -> hide bottom navigation bar
-        setHiddenOnScroll(true);
-      } else if (delta < -6) {
-        // Swiping down / scrolling back toward top -> bring bottom navigation bar back
-        setHiddenOnScroll(false);
-      }
-
-      lastScrollY.current = currentY;
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isCartOrCheckout, pathname]);
+  const hiddenOnScroll = useScrollHide({
+    disabled: isCartOrCheckout,
+    resetKey: pathname,
+  });
 
   if (isCartOrCheckout) return null;
 
-  const profileHref = isAuthenticated ? "/my-profile" : "/login";
+  const profileHref = isAuthenticated
+    ? "/my-profile"
+    : "/login?redirect=%2Fmy-profile";
 
   const isHome = pathname === "/";
   const isProducts = pathname.startsWith("/products");
