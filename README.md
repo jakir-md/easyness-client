@@ -1,5 +1,13 @@
 # Easyness — Curated Wearables & Small Business Store (Frontend)
 
+> [!IMPORTANT]
+> ## Self-Hosted on a Hostinger VPS (Not Vercel / Managed PaaS)
+> **This entire full-stack application (Next.js Frontend + Express Backend) is manually deployed and managed on a dedicated Hostinger Linux VPS — NOT on Vercel, Netlify, Render, or Railway.**
+>
+> - **Live Application:** [https://easyness.uplvlai.com](https://easyness.uplvlai.com)
+> - **Live API Endpoint:** [https://easyness.uplvlai.com/api/v1](https://easyness.uplvlai.com/api/v1)
+> - **Infrastructure Stack:** Hostinger Ubuntu VPS · **Nginx** Reverse Proxy (same-origin routing for `/` and `/api/v1/`) · **PM2** Process Manager (`ecosystem.config.js`) · **Certbot / Let's Encrypt** HTTPS SSL · **GitHub Actions** SSH CI/CD auto-deployment on push to `main`
+
 **Topic:** Small business store (`Customer`, `Seller`, `Admin`) — Dedicated seller storefronts, shopping cart, dual checkout (SSLCommerz Online Payment + Cash on Delivery), and live order tracking.
 
 ---
@@ -37,8 +45,10 @@ Independent clothing studios and small wearables businesses often struggle with 
 ---
 
 ## Live Links & Demo Credentials
-- **Live Client:** `https://your-easyness-client-url.vercel.app` *(update after deploy)*
-- **Live Server:** `https://your-easyness-server-url.onrender.com` *(update after deploy)*
+- **Live Client (Hostinger VPS):** [https://easyness.uplvlai.com](https://easyness.uplvlai.com)
+- **Live Server (Hostinger VPS):** [https://easyness.uplvlai.com/api/v1](https://easyness.uplvlai.com/api/v1)
+- **Client Repo:** [https://github.com/jakir-md/easyness-client](https://github.com/jakir-md/easyness-client)
+- **Server Repo:** [https://github.com/jakir-md/easyness-server](https://github.com/jakir-md/easyness-server)
 
 Seeded demo accounts (after running `pnpm run seed` in `easyness-server`):
 - **Admin:** `admin@easyness.store` / `Password123!`
